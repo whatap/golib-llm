@@ -46,6 +46,9 @@ type UdpTxEndPack struct {
 	SessionId string
 	TurnId    string
 
+	// 커스텀 TID (python custom_trace_header_key 헤더값) - TxRecord.Uuid(custid 슬롯)로 기록
+	Custid string
+
 	// Processing data
 	ServiceURL     *urlutil.URL
 	McallerUrlHash int32
@@ -108,6 +111,7 @@ func (this *UdpTxEndPack) Clear() {
 
 	this.SessionId = ""
 	this.TurnId = ""
+	this.Custid = ""
 
 	// Processing data
 	this.ServiceURL = nil
@@ -201,6 +205,9 @@ func (this *UdpTxEndPack) Write(dout *io.DataOutputX) {
 			dout.WriteTextShortLength(this.LoginId)
 			dout.WriteTextShortLength(this.SessionId)
 			dout.WriteTextShortLength(this.TurnId)
+		}
+		if this.Ver >= 20108 {
+			dout.WriteTextShortLength(this.Custid)
 		}
 	} else {
 		// PHP
@@ -326,6 +333,9 @@ func (this *UdpTxEndPack) Read(din *io.DataInputX) {
 			this.LoginId = din.ReadTextShortLength()
 			this.SessionId = din.ReadTextShortLength()
 			this.TurnId = din.ReadTextShortLength()
+		}
+		if this.Ver >= 20108 {
+			this.Custid = din.ReadTextShortLength()
 		}
 	} else {
 		// PHP
