@@ -73,6 +73,9 @@ func (this *UdpTxHttpcPack) Write(dout *io.DataOutputX) {
 		dout.WriteTextShortLength(this.ErrorType)
 		dout.WriteTextShortLength(this.ErrorMessage)
 		dout.WriteTextShortLength(this.Stack)
+		if this.Ver >= 50102 {
+			dout.WriteTextShortLength(this.Driver)
+		}
 	} else if this.Ver > 40000 {
 		// Batch
 	} else if this.Ver > 30000 {
@@ -116,6 +119,9 @@ func (this *UdpTxHttpcPack) Read(din *io.DataInputX) {
 		this.ErrorType = din.ReadTextShortLength()
 		this.ErrorMessage = din.ReadTextShortLength()
 		this.Stack = din.ReadTextShortLength()
+		if this.Ver >= 50102 {
+			this.Driver = din.ReadTextShortLength()
+		}
 	} else if this.Ver > 40000 {
 		// Batch
 	} else if this.Ver > 30000 {

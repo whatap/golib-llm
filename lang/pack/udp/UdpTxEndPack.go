@@ -159,6 +159,13 @@ func (this *UdpTxEndPack) Write(dout *io.DataOutputX) {
 			dout.WriteTextShortLength(stringutil.ParseStringZeroToEmpty(this.McallerStepId))
 			dout.WriteTextShortLength(this.XTraceId)
 		}
+		if this.Ver >= 50102 {
+			dout.WriteTextShortLength(stringutil.ParseStringZeroToEmpty(int64(this.IsLlm)))
+			dout.WriteTextShortLength(this.LoginId)
+			dout.WriteTextShortLength(this.SessionId)
+			dout.WriteTextShortLength(this.TurnId)
+			dout.WriteTextShortLength(this.Custid)
+		}
 	} else if this.Ver > 40000 {
 		// Batch
 	} else if this.Ver > 30000 {
@@ -285,6 +292,13 @@ func (this *UdpTxEndPack) Read(din *io.DataInputX) {
 		if this.Ver >= 50101 {
 			this.McallerStepId = stringutil.ParseInt64(din.ReadTextShortLength())
 			this.XTraceId = din.ReadTextShortLength()
+		}
+		if this.Ver >= 50102 {
+			this.IsLlm = stringutil.ParseInt32(din.ReadTextShortLength())
+			this.LoginId = din.ReadTextShortLength()
+			this.SessionId = din.ReadTextShortLength()
+			this.TurnId = din.ReadTextShortLength()
+			this.Custid = din.ReadTextShortLength()
 		}
 
 	} else if this.Ver > 40000 {
